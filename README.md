@@ -77,10 +77,3 @@ camera -> vision_publisher.py -> /vision/waste_type  (plastic | metal | organic 
 ```
 A label has to make up 4 of the last 5 messages before the robot moves, and the same label is ignored for `rearm_s` after a trip. Measure each bin in RViz (Publish Point on the saved map), put the poses in `src/navigation/config/bins.yaml` and set `bins_calibrated: true`. In simulation, `ros2 launch navigation mission.launch.py allow_uncalibrated:=true use_sim_time:=true` drives to whatever is in the file.
 
-## Known issues
-
-* **Gate closes while the robot is in the corridor -> goal aborts** (re-measured 2026-10-23, `run_gate_test.sh dynamic`: ABORTED after 58 s; `closed` from the start still SUCCEEDS via Path 1 in 75 s). The BT detects the block and runs BackUp and the gate wait, but each replan is judged blocked again (the planner routes back through the closed gate), the recoveries cycle (Spin, ShortWait, ClearNearby) and a later BackUp fails with `Collision Ahead`. Suspect: the `ClearNearby` recovery clears the costmap within 1.0 m of the robot (`behavior_trees/navigate_to_pose_gate_aware.xml`), and the robot is only ~0.7 m from the gate, so it erases the closed gate before the replan. Not yet fixed. Ideas: shrink or drop that clear, keep the gate as a persistent obstacle, or use `/vision/gate_status` to force the Path 1 route.
-* Real-robot parameters still to calibrate on the field: encoder ticks/rev, wheel/encoder signs, `wheel_separation_multiplier`, IMU mounting.
-* **Mission poses are placeholders** (`src/mission/config/mission.yaml`) - measure them on the real map.
-* **Ultrasonic gives no echo** (checked 2026-10-26: the echo pin never goes high), so the ESP32 auto-stop is untested on hardware - check the HC-SR04's 5 V supply and wiring.
-* **AI HAT sometimes not detected:** on one boot (2026-10-25) the Hailo-8L didn't show up in `lspci`; after a power cycle it did, with no config change. If `hailortcli scan` finds nothing, reseat the HAT's PCIe ribbon cable and power-cycle. Without the HAT, vision falls back to the CPU TFLite model.
