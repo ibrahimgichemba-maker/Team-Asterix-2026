@@ -2,6 +2,14 @@
 
 ROS 2 Jazzy (Ubuntu 24.04) software for **Asterix**, our Robotics Dojo 2026 waste-sorting robot: robot model, simulation, SLAM mapping phase, EKF + AMCL localization, Nav2 navigation with dynamic-gate handling, and the serial bridge to the motor/encoder/IMU board.
 
+![Oreo robot](docs/images/asterix-robot.jpeg)
+
+*Oreo, our Robotics Dojo 2026 waste-sorting robot.*
+
+![Oreo 3D design](docs/images/asterix-design.jpeg)
+
+*The 3D design of Oreo.*
+
 ## Packages (`src/`)
 
 | Package | Contents |
